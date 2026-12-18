@@ -14,8 +14,12 @@ The common allocated context for the MTP A/B campaign is **139,264 positions**. 
 | ROCmFPX | HTTP | off | 131,094 | 0 | 185.35 | **29.16** | `length`; TTFT 707.279 s; wall 716.056 s |
 | Strix | CLI | off | 131,094 | n/a | 585.36 | **26.46** | exit 0; process wall 233.591 s |
 | Strix | CLI | on | 131,094 | n/a | 569.87 | **32.95** | exit 0; process wall 253.243 s; 164/270 candidates accepted |
+| Halogen | HTTP | on | 131,094 | 0 | 3,699.30 | **117.94** | `length`; TTFT 35.438 s; wall 37.608 s; 47 rounds; 185/240 draft tokens accepted |
+| Halogen | HTTP | off | not measured | — | — | — | request not sent; CLI rejected `serial` |
 
 The Loom cold decode ratio is **1.81×** for MTP on versus off. The ROCmFPX ratio is **0.81×** in this run. The Strix CLI decode ratio is **1.25×**, with identical rendered input IDs and identical generated token IDs in both arms.
+
+The Halogen MTP-on run reported 47 rounds and 185 accepted draft tokens out of 240 drafted tokens. Its MTP-off attempt failed before the HTTP request because the CLI rejected `drafter=serial`; no off measurement or on/off ratio is claimed.
 
 A Loom run with `cached_tokens=114,688` is excluded from the cold-cache comparison. The earlier Strix HTTP `off` long request did not produce a final result and is not a measurement.
 
@@ -51,10 +55,12 @@ The release Rust RSA control ran successfully with seven rounds per key size: RS
 
 The earlier Unsloth 131,072-context request was rejected with HTTP 400. Unsloth v2 and direct-HIP attempts produced incomplete SSE streams without `finish_reason` or usage. The first ROCmFPX harness invocation had an argparse error, and the second was manually stopped with an empty log. None of these attempts is a valid performance result.
 
+The Halogen MTP-off attempt was rejected by the client CLI before sending an HTTP request because `serial` was not an accepted `--drafter` choice. No Halogen-off metrics are claimed.
+
 The Loom warm run with 114,688 cached tokens is excluded from the cold-cache A/B comparison. The Strix HTTP `off` v3 long request was stopped without a final JSON result and is excluded.
 
 ## Production restore
 
-`loom-qwen4.service` was restored on `127.0.0.1:8732`. `/v1/models` returned the production model ID, and a real chat completion returned HTTP 200 with `finish_reason: stop` and the expected short response. The service remained active after the check.
+The production Loom service was stopped temporarily for this benchmark campaign. No post-Halogen production restore is claimed.
 
 Raw prompts, raw responses, and detailed GPU/process dumps remain local and are not published to GitHub.

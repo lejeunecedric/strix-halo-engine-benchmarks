@@ -26,7 +26,7 @@ def process_rows() -> list[dict]:
     # Match executable basenames, not command-line text in build scripts or shells.
     executable_names = re.compile(
         r'^(loom-serve|llama-server|llama-bench|rocmfpx-engine|strix-serve|'
-        r'strix-hip-decode-token|halogen|qwen4exp|vllm|text-generation-launcher)$', re.I)
+        r'strix-hip-decode-token|halogen|flash_serve.*|qwen4exp|vllm|text-generation-launcher)$', re.I)
     rows = []
     for entry in Path('/proc').iterdir():
         if not entry.name.isdigit():

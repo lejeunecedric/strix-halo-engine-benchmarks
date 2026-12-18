@@ -8,7 +8,7 @@ Reproducible, serial inference benchmarks for Qwen4-35B-A3B on an AMD Ryzen AI M
 
 Reference engine source: [strix-halo-engine-lab](https://github.com/hyukudan/strix-halo-engine-lab), local revision `aeed68ca18aa906cbaa38cdaaacd51b7ad4a4d90`.
 
-> **Status:** the 2026-12-18 MTP A/B campaign is complete for Loom, ROCmFPX and Strix. Invalid cached runs and incomplete HTTP attempts are excluded. Historical non-`medium` measurements are kept separately and are not presented as `medium` results.
+> **Status:** the 2026-12-18 MTP A/B campaign has verified results for Loom, ROCmFPX, Strix, and the Halogen MTP-on arm. The Halogen MTP-off attempt failed before the HTTP request and has no performance measurement. Invalid cached runs and incomplete attempts are excluded. Historical non-`medium` measurements are kept separately and are not presented as `medium` results.
 
 ## Hardware and test conditions
 
@@ -42,12 +42,13 @@ Reference engine source: [strix-halo-engine-lab](https://github.com/hyukudan/str
 - **MTP** is speculative Multi-Token Prediction during decoding.
 - **Thinking / reasoning effort** is the chat-template reasoning mode. `medium` does not mean MTP is enabled.
 - Loom requests used `drafter: "mtp"` or `drafter: "off"` with `reasoning_effort: "medium"`.
+- Halogen 0.23.5 used the same custom `medium` Jinja template. The MTP-on request used `drafter: "mtp"`; the MTP-off attempt requested `drafter: "serial"` but the CLI rejected that value before sending the request, so no Halogen-off measurement is claimed.
 - ROCmFPX server commands used `--spec mtp-greedy --draft-len 5` or `--spec none`, with the same custom `medium` Jinja template.
 - Strix CLI arms used the same rendered `medium` token IDs, with and without `--no-mtp`.
 
 ## Verified MTP A/B results
 
-These are single-run measurements from the 2026-12-18 campaign, not a normalized leaderboard. Backends and weight layouts differ between engines. All four HTTP pairs below used a 139,264-position context, 256 completion tokens, `medium` thinking, and `cached_tokens=0`.
+These are single-run measurements from the 2026-12-18 campaign, not a normalized leaderboard. Backends and weight layouts differ between engines. The Loom, ROCmFPX, and Halogen MTP-on rows used a 139,264-position context, 256 completion tokens, `medium` thinking, and `cached_tokens=0`. Halogen has no MTP-off row because that attempt failed before the HTTP request.
 
 | Engine | Interface | MTP | Prompt tokens | Cached tokens | TTFT (s) | Wall (s) | Prefill (tok/s) | Decode (tok/s) | Finish |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
@@ -55,8 +56,13 @@ These are single-run measurements from the 2026-12-18 campaign, not a normalized
 | Loom | HTTP | off | 131,093 | 0 | 33.266 | 37.671 | 3,940.80 | **58.12** | `length` |
 | ROCmFPX | HTTP | on | 131,094 | 0 | 707.755 | 718.650 | 185.23 | **23.50** | `length` |
 | ROCmFPX | HTTP | off | 131,094 | 0 | 707.279 | 716.056 | 185.35 | **29.16** | `length` |
+| Halogen 0.23.5 | HTTP | on | 131,094 | 0 | 35.438 | 37.608 | 3,699.30 | **117.94** | `length` |
+
+The Loom, ROCmFPX, and Halogen MTP-on client measurements are reported above. Halogen's engine timings independently reported 3,712.68 prefill tok/s and 118.349 predicted tok/s; the table retains the client's calculated values.
 
 For Loom, the measured decode ratio `on/off` is **1.81×**. For ROCmFPX, it is **0.81×**: in this run, MTP was slower than the non-speculative configuration. These ratios describe these runs only; they are not universal engine claims.
+
+The Halogen MTP-on run reported **47 speculation rounds**, **240 drafted tokens**, and **185 accepted draft tokens**. Its engine timing counters are retained in `evidence/verified-results.json`. These counters are evidence that speculative decoding ran; no Halogen-off decode ratio is calculated because that arm did not run.
 
 A separate Loom run with `cached_tokens=114,688` produced a very short TTFT and is **excluded** from the cold-cache comparison. An earlier Loom MTP-on run with zero cached tokens measured 105.02 tok/s decode; it is retained as a separate server run, not silently merged with the cold pair above.
 
@@ -98,7 +104,8 @@ The task asks for a complete Rust RSA key-generation program using the `rsa` cra
 | TernaryNet Vulkan | `cargo check --release` failed: `RsaPublicKey::size_bits()` does not exist; execution skipped | compiled and ran; **21/21 rounds validated** |
 | ROCmFPX | No valid 128k RSA generation in the retained run | not applicable |
 | Strix | The CLI A/B pair produced identical generated IDs, but no RSA source-quality validation was performed | not applicable |
-| Halogen | Not rerun | not applicable |
+| Halogen | MTP-on generated 256 tokens; no RSA source-quality validation was performed | not applicable |
+| Halogen MTP-off | Request not sent; CLI rejected `serial` before measurement | not applicable |
 
 The repaired copies are CPU control tests of the generated RSA programs after API corrections. They do **not** prove that the original generated responses were correct, and they are not GPU inference throughput results. The original programs remain unchanged and their compilation failures are preserved as evidence.
 
@@ -128,7 +135,7 @@ Total wall time was **9.82 s**, CPU utilization **99%**, and maximum RSS **2,844
 | Strix smoke test, initial single-shard invocation | `exactly-one tensor requirement is missing or ambiguous`; zero tokens | Invalid invocation; superseded by merged-file smoke test |
 | Strix merged-file smoke test | Passed: 32 prompt tokens, generated output, exit 0 | Valid smoke test only; not a 128k performance result |
 | Repaired Rust CPU API tests | Earlier 512-bit smoke tests passed | Superseded by full 21-round repaired-copy runs |
-| Halogen | Not rerun | Retired by user decision; archived values excluded |
+| Halogen MTP-off | CLI rejected `drafter=serial` before sending the HTTP request | Invalid attempt; no throughput claimed |
 
 ## Strix Halo Engine Lab build
 
@@ -173,4 +180,4 @@ This repository publishes sanitized summaries and harness code only. No credenti
 
 ## Production restore
 
-After the benchmark runs, `loom-qwen4.service` was restored on `127.0.0.1:8732`. `/v1/models` returned the production model ID, and a real chat completion returned HTTP 200 with `finish_reason: stop` and the expected short response. The service remained active after the check.
+The production Loom service was stopped temporarily for this benchmark campaign. A previous campaign restore is recorded here as historical evidence, but it does not establish the state after the Halogen runs. No post-Halogen production restore is claimed.

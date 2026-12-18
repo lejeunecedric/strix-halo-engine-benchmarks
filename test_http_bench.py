@@ -52,9 +52,51 @@ class DrafterRequestTest(unittest.TestCase):
         body = json.loads(captured['request'].data)
         self.assertEqual(body['drafter'], 'off')
         self.assertEqual(body['reasoning_effort'], 'medium')
-        self.assertEqual(body['chat_template_kwargs'], {'enable_thinking': True})
+        self.assertEqual(body['chat_template_kwargs'],
+                         {'enable_thinking': True, 'preserve_thinking': True})
         self.assertEqual(result['requested_drafter'], 'off')
         self.assertEqual(result['finish_reason'], 'stop')
+
+    def test_halogen_serial_drafter_and_absent_cache_are_supported(self):
+        captured = {}
+
+        def open_request(request, timeout):
+            captured['request'] = request
+            events = successful_events()
+            events[-1]['usage'].pop('prompt_tokens_details')
+            return FakeResponse(events)
+
+        with tempfile.TemporaryDirectory() as directory, patch(
+                'http_bench.urllib.request.urlopen', side_effect=open_request):
+            result = http_bench.request(
+                'http://127.0.0.1:18083', 'halogen-qwen4-35b-a3b', 'prompt', 'result.json',
+                256, 30, Path(directory), reasoning_effort='medium', drafter='serial')
+
+        body = json.loads(captured['request'].data)
+        self.assertEqual(body['drafter'], 'serial')
+        self.assertEqual(result['cached_tokens'], 0)
+        self.assertEqual(result['finish_reason'], 'stop')
+
+    def test_cli_accepts_halogen_serial_drafter(self):
+        result = {
+            'prompt_tokens': 131094,
+            'http_error': None,
+        }
+        argv = [
+            'http_bench.py', '--base', 'http://127.0.0.1:18083',
+            '--model', 'halogen-qwen4-35b-a3b', '--prompt',
+            str(Path(http_bench.ROOT / 'campaign' / 'prompt_rsa_128k.txt')),
+            '--out', 'result.json', '--reasoning-effort', 'medium',
+            '--drafter', 'serial', '--output-dir', tempfile.gettempdir(),
+        ]
+        with patch('sys.argv', argv), patch('http_bench.request', return_value=result) as request:
+            try:
+                returncode = http_bench.main()
+            except SystemExit as exc:
+                returncode = exc.code
+
+        self.assertEqual(returncode, 0)
+        self.assertEqual(request.call_args.kwargs['drafter'], 'serial')
 
 
 class OverallDeadlineTest(unittest.TestCase):

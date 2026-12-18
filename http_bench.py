@@ -43,9 +43,14 @@ def request(base: str, model: str, prompt: str, output: str, max_tokens: int, ti
         'max_tokens': max_tokens,
         'stream': True,
         'stream_options': {'include_usage': True},
-        'chat_template_kwargs': {'enable_thinking': reasoning_effort not in ('none', 'off', 'false')},
+        # Halogen rejects a top-level reasoning_effort combined with
+        # enable_thinking=false. Keep the controls consistent for every engine.
         'reasoning_effort': reasoning_effort,
     }
+    if reasoning_effort not in ('none', 'off', 'false'):
+        body['chat_template_kwargs'] = {'enable_thinking': True, 'preserve_thinking': True}
+    else:
+        body['chat_template_kwargs'] = {'enable_thinking': False, 'preserve_thinking': True}
     if drafter is not None:
         body['drafter'] = drafter
     req = urllib.request.Request(
@@ -149,8 +154,8 @@ def main() -> int:
     parser.add_argument('--max-tokens', type=int, default=2048)
     parser.add_argument('--timeout', type=int, default=1800)
     parser.add_argument('--reasoning-effort', default='none', help='Chat-template reasoning effort; use medium for this campaign')
-    parser.add_argument('--drafter', choices=['auto', 'mtp', 'dflash2', 'off'], default=None,
-                        help='Loom speculative decoder; request-level override')
+    parser.add_argument('--drafter', choices=['auto', 'mtp', 'dflash2', 'off', 'serial'], default=None,
+                        help='Speculative decoder override: Loom MTP or Halogen mtp/serial')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'campaign' / 'runs')
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()

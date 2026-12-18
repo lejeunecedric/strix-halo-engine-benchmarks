@@ -85,6 +85,51 @@
       "decode_tok_s": 29.16,
       "finish_reason": "length",
       "http_error": null
+    },
+    {
+      "engine": "Halogen 0.23.5",
+      "run": "halogen-ctx139264-mtp-on-medium-256-cold",
+      "mtp": "on",
+      "requested_drafter": "mtp",
+      "thinking": "medium",
+      "context_positions": 139264,
+      "prompt_tokens": 131094,
+      "completion_tokens": 256,
+      "cached_tokens": 0,
+      "ttft_seconds": 35.438,
+      "wall_seconds": 37.608,
+      "prefill_tok_s": 3699.3,
+      "decode_tok_s": 117.94,
+      "finish_reason": "length",
+      "http_error": null,
+      "engine_timings": {
+        "prompt_ms": 35309.8,
+        "predicted_ms": 2163.1,
+        "prompt_per_second": 3712.68,
+        "predicted_per_second": 118.349,
+        "cache_n": 0,
+        "draft_n": 240,
+        "draft_n_accepted": 185,
+        "speculation": {
+          "drafter": "mtp",
+          "rounds": 47,
+          "head": {
+            "rounds": 45,
+            "drafted": 226,
+            "accepted": 171
+          },
+          "lookup": {
+            "rounds": 2,
+            "drafted": 14,
+            "accepted": 14
+          },
+          "grammar": {
+            "rounds": 0,
+            "drafted": 0,
+            "accepted": 0
+          }
+        }
+      }
     }
   ],
   "verified_mtp_ab_strix_cli_results": [
@@ -269,20 +314,41 @@
     "cpu_percent": 99,
     "max_rss_kib": 2844,
     "key_sizes": [
-      {"bits": 1024, "mean_ms": 12, "median_ms": 11, "min_ms": 5, "max_ms": 21},
-      {"bits": 2048, "mean_ms": 113, "median_ms": 96, "min_ms": 28, "max_ms": 210},
-      {"bits": 4096, "mean_ms": 1275, "median_ms": 1303, "min_ms": 563, "max_ms": 2087}
+      {
+        "bits": 1024,
+        "mean_ms": 12,
+        "median_ms": 11,
+        "min_ms": 5,
+        "max_ms": 21
+      },
+      {
+        "bits": 2048,
+        "mean_ms": 113,
+        "median_ms": 96,
+        "min_ms": 28,
+        "max_ms": 210
+      },
+      {
+        "bits": 4096,
+        "mean_ms": 1275,
+        "median_ms": 1303,
+        "min_ms": 563,
+        "max_ms": 2087
+      }
     ]
   },
   "production_restore": {
     "service": "loom-qwen4.service",
-    "active_after_verification": true,
-    "models_endpoint_http_status": 200,
-    "production_model_listed": true,
-    "completion_http_status": 200,
-    "completion_finish_reason": "stop",
-    "completion_expected_short_response": true
+    "state_at_publication": "stopped for the benchmark campaign",
+    "post_halogen_production_restore_claimed": false
   },
-  "comparison_warning": "Results use different backends, weight layouts, interfaces, and settings unless explicitly paired. The derived ratios describe these runs only and are not a normalized leaderboard.",
-  "publication_policy": "Sanitized summaries and harness code only. No credentials, private model paths, API keys, prompt bodies, raw model responses, or local environment dumps are published."
+  "comparison_warning": "Results use different backends, weight layouts, interfaces, and settings unless explicitly paired. Halogen has only an MTP-on measurement; no Halogen on/off ratio is calculated. Ratios describe these runs only and are not a normalized leaderboard.",
+  "publication_policy": "Sanitized summaries and harness code only. No credentials, private model paths, API keys, prompt bodies, raw model responses, or local environment dumps are published.",
+  "halogen_mtp_off_attempt": {
+    "run": "halogen-ctx139264-mtp-off-medium-256-cold",
+    "status": "not_run",
+    "http_request_sent": false,
+    "error": "CLI argparse rejected drafter=serial before the request was sent",
+    "measurement_claimed": false
+  }
 }
