@@ -11,23 +11,156 @@
     "review_notes": 4000,
     "sha256": "601801f14d0009d80e575a49ac3592aecd8fa587bf51d543919d3196f0cbd53c"
   },
-  "verified_results": [
+  "campaign_protocol": {
+    "allocated_context_positions": 139264,
+    "mtp_ab_completion_tokens": 256,
+    "mtp_ab_thinking": "medium",
+    "serial_execution": true,
+    "cold_http_ab_requirement": "cached_tokens=0",
+    "mtp_and_thinking_are_separate_dimensions": true
+  },
+  "verified_mtp_ab_http_results": [
+    {
+      "engine": "Loom",
+      "run": "loom-ctx139264-mtp-on-medium-256-cold",
+      "mtp": "on",
+      "thinking": "medium",
+      "context_positions": 139264,
+      "prompt_tokens": 131093,
+      "completion_tokens": 256,
+      "cached_tokens": 0,
+      "ttft_seconds": 32.305,
+      "wall_seconds": 34.739,
+      "prefill_tok_s": 4058.03,
+      "decode_tok_s": 105.15,
+      "finish_reason": "length",
+      "http_error": null
+    },
+    {
+      "engine": "Loom",
+      "run": "loom-ctx139264-mtp-off-medium-256-cold",
+      "mtp": "off",
+      "thinking": "medium",
+      "context_positions": 139264,
+      "prompt_tokens": 131093,
+      "completion_tokens": 256,
+      "cached_tokens": 0,
+      "ttft_seconds": 33.266,
+      "wall_seconds": 37.671,
+      "prefill_tok_s": 3940.8,
+      "decode_tok_s": 58.12,
+      "finish_reason": "length",
+      "http_error": null
+    },
+    {
+      "engine": "ROCmFPX Engine",
+      "run": "rocmfpx-ctx139264-mtp-on-medium-256-cold",
+      "mtp": "on",
+      "server_spec": "mtp-greedy --draft-len 5",
+      "thinking": "medium",
+      "context_positions": 139264,
+      "prompt_tokens": 131094,
+      "completion_tokens": 256,
+      "cached_tokens": 0,
+      "ttft_seconds": 707.755,
+      "wall_seconds": 718.65,
+      "prefill_tok_s": 185.23,
+      "decode_tok_s": 23.5,
+      "finish_reason": "length",
+      "http_error": null
+    },
+    {
+      "engine": "ROCmFPX Engine",
+      "run": "rocmfpx-ctx139264-mtp-off-medium-256-cold",
+      "mtp": "off",
+      "server_spec": "none",
+      "thinking": "medium",
+      "context_positions": 139264,
+      "prompt_tokens": 131094,
+      "completion_tokens": 256,
+      "cached_tokens": 0,
+      "ttft_seconds": 707.279,
+      "wall_seconds": 716.056,
+      "prefill_tok_s": 185.35,
+      "decode_tok_s": 29.16,
+      "finish_reason": "length",
+      "http_error": null
+    }
+  ],
+  "verified_mtp_ab_strix_cli_results": [
+    {
+      "engine": "Strix Halo Engine Lab",
+      "run": "strix-ctx139264-cli-raw-medium-mtp-off",
+      "mtp": "off",
+      "thinking": "medium rendered into identical input IDs",
+      "context_positions": 139264,
+      "prompt_tokens": 131094,
+      "generated_tokens": 256,
+      "generation_calls": 255,
+      "prefill_ms": 223954,
+      "prefill_tok_s": 585.36,
+      "decode_ms": 9637.51,
+      "decode_tok_s": 26.46,
+      "process_wall_seconds": 233.591,
+      "engine_exit_code": 0,
+      "surviving_inference_processes": [],
+      "generated_ids_sha256": "6c2be8018ee578c71e9379c487d98b2e08af8c12f636fba299c878dfc59f3c8f"
+    },
+    {
+      "engine": "Strix Halo Engine Lab",
+      "run": "strix-ctx139264-cli-raw-medium-mtp-on",
+      "mtp": "on",
+      "thinking": "medium rendered into identical input IDs",
+      "context_positions": 139264,
+      "prompt_tokens": 131094,
+      "generated_tokens": 256,
+      "generation_input_rows": 255,
+      "prefill_ms": 230040,
+      "prefill_tok_s": 569.87,
+      "generation_ms": 7769.62,
+      "decode_tok_s": 32.95,
+      "process_wall_seconds": 253.243,
+      "engine_exit_code": 0,
+      "surviving_inference_processes": [],
+      "mtp_cycles": 91,
+      "mtp_proposed_candidates": 270,
+      "mtp_accepted_candidates": 164,
+      "mtp_candidate_acceptance_percent": 60.74,
+      "mtp_attempted_target_windows": 81,
+      "mtp_accepted_target_windows": 49,
+      "generated_ids_sha256": "6c2be8018ee578c71e9379c487d98b2e08af8c12f636fba299c878dfc59f3c8f",
+      "generated_ids_equal_to_mtp_off": true
+    }
+  ],
+  "derived_decode_ratios_on_over_off": {
+    "loom": 1.8092,
+    "rocmfpx": 0.8059,
+    "strix_cli": 1.2453
+  },
+  "excluded_from_cold_http_ab": [
+    {
+      "run": "loom-ctx139264-mtp-off-medium-256",
+      "reason": "114688 cached tokens; warm-cache TTFT is not comparable"
+    },
+    {
+      "run": "strix-ctx139264-mtp-off-medium-256-cold",
+      "reason": "long HTTP request stopped without a final result; no measurement claimed"
+    }
+  ],
+  "historical_results_not_medium": [
     {
       "engine": "ROCmFPX Engine",
       "run": "rocmfpx-128k-mechanical-v2",
-      "backend": "HIP",
-      "weights": "UD-Q4_K_XL",
+      "context_logged": 131392,
       "mechanical_prompt_depth": 131072,
       "prefill_tok_s": 180.3,
       "decode_tok_s": 29.61,
       "engine_exit_code": 0,
-      "rsa_quality_result": "not measured"
+      "note": "mechanical benchmark; not a medium chat A/B result"
     },
     {
       "engine": "Loom 0.3.0",
       "run": "loom-128k-rsa",
-      "backend": "AMD",
-      "weights": "UD-Q4_K_XL",
       "configured_context_capacity": 524288,
       "prompt_tokens": 131094,
       "completion_tokens": 1167,
@@ -35,20 +168,27 @@
       "wall_seconds": 46.165,
       "prefill_tok_s": 3732.18,
       "decode_tok_s": 105.71,
-      "finish_reason": "stop",
-      "response_sha256": "80eedff9396136d69588eaa407eb97c6a061c39b723c38dd9074f009512b3bd0",
-      "generated_rust_compiled_and_executed": false,
-      "generated_rust_check": {
-        "exit_code": 101,
-        "resolved_rsa_crate": "0.9.10",
-        "error": "RsaPrivateKey::validate(None) takes no arguments"
-      }
+      "thinking": "off",
+      "finish_reason": "stop"
+    },
+    {
+      "engine": "Loom 0.3.0",
+      "run": "loom-ctx139264-medium-128k",
+      "configured_context_positions": 139264,
+      "prompt_tokens": 131093,
+      "completion_tokens": 4096,
+      "cached_tokens": 0,
+      "ttft_seconds": 30.139,
+      "wall_seconds": 66.834,
+      "prefill_tok_s": 4349.67,
+      "decode_tok_s": 111.62,
+      "thinking": "medium",
+      "finish_reason": "length",
+      "note": "separate 4096-token run; not mixed into the 256-token MTP pair"
     },
     {
       "engine": "Unsloth + direct HIP llama-server",
       "run": "unsloth-hip-scoped-128k-rsa",
-      "backend": "HIP",
-      "weights": "UD-Q4_K_XL",
       "context_positions_per_slot": 139264,
       "prompt_tokens": 131095,
       "completion_tokens": 2033,
@@ -56,20 +196,12 @@
       "wall_seconds": 306.101,
       "prefill_tok_s": 567.14,
       "decode_tok_s": 27.12,
-      "finish_reason": "stop",
-      "response_sha256": "4f9abcaf74648a9d5bde5aaa43eedf377be26ab360839d6c75febaca79c85306",
-      "generated_rust_compiled_and_executed": false,
-      "generated_rust_check": {
-        "exit_code": 101,
-        "resolved_rsa_crate": "0.9.10",
-        "error": "RsaPrivateKey::test_private_components(64) does not exist"
-      }
+      "thinking": "off",
+      "finish_reason": "stop"
     },
     {
       "engine": "TernaryNet Vulkan",
       "run": "ternary-vulkan-128k-rsa",
-      "backend": "Vulkan",
-      "weights": "ternary Qwen4",
       "context_positions_per_slot": 139264,
       "prompt_tokens": 131095,
       "completion_tokens": 2069,
@@ -77,16 +209,59 @@
       "wall_seconds": 1759.502,
       "prefill_tok_s": 81.34,
       "decode_tok_s": 13.99,
-      "finish_reason": "stop",
-      "response_sha256": "54c85f869f76c74552f9e605fb1ec717639142f8e490dd75d13825d5c5627da9",
-      "generated_rust_compiled_and_executed": false,
-      "generated_rust_check": {
-        "exit_code": 101,
-        "resolved_rsa_crate": "0.9.10",
-        "error": "RsaPublicKey::size_bits() does not exist; use PublicKeyParts::n().bits()"
-      }
+      "thinking": "off",
+      "finish_reason": "stop"
     }
   ],
+  "rust_quality": {
+    "original_generated_programs": [
+      {
+        "engine": "loom",
+        "cargo_check_exit_code": 101,
+        "resolved_rsa_crate": "0.9.10",
+        "error": "RsaPrivateKey::validate(None) takes no arguments",
+        "executed": false
+      },
+      {
+        "engine": "unsloth-hip",
+        "cargo_check_exit_code": 101,
+        "resolved_rsa_crate": "0.9.10",
+        "error": "RsaPrivateKey::test_private_components(64) does not exist",
+        "executed": false
+      },
+      {
+        "engine": "ternary-vulkan",
+        "cargo_check_exit_code": 101,
+        "resolved_rsa_crate": "0.9.10",
+        "error": "RsaPublicKey::size_bits() does not exist",
+        "executed": false
+      }
+    ],
+    "api_repaired_cpu_controls": [
+      {
+        "engine": "loom",
+        "cargo_check_exit_code": 0,
+        "run_exit_code": 0,
+        "sample_rows": 21,
+        "complete_21_rounds": true
+      },
+      {
+        "engine": "unsloth-hip",
+        "cargo_check_exit_code": 0,
+        "run_exit_code": 0,
+        "sample_rows": 21,
+        "complete_21_rounds": true
+      },
+      {
+        "engine": "ternary-vulkan",
+        "cargo_check_exit_code": 0,
+        "run_exit_code": 0,
+        "sample_rows": 21,
+        "complete_21_rounds": true
+      }
+    ],
+    "interpretation": "Repaired copies are CPU controls after API corrections; they do not validate the original generated responses as correct."
+  },
   "rust_cpu_control": {
     "exit_code": 0,
     "rounds_per_key_size": 7,
@@ -94,126 +269,20 @@
     "cpu_percent": 99,
     "max_rss_kib": 2844,
     "key_sizes": [
-      {
-        "bits": 1024,
-        "mean_ms": 12,
-        "median_ms": 11,
-        "min_ms": 5,
-        "max_ms": 21
-      },
-      {
-        "bits": 2048,
-        "mean_ms": 113,
-        "median_ms": 96,
-        "min_ms": 28,
-        "max_ms": 210
-      },
-      {
-        "bits": 4096,
-        "mean_ms": 1275,
-        "median_ms": 1303,
-        "min_ms": 563,
-        "max_ms": 2087
-      }
+      {"bits": 1024, "mean_ms": 12, "median_ms": 11, "min_ms": 5, "max_ms": 21},
+      {"bits": 2048, "mean_ms": 113, "median_ms": 96, "min_ms": 28, "max_ms": 210},
+      {"bits": 4096, "mean_ms": 1275, "median_ms": 1303, "min_ms": 563, "max_ms": 2087}
     ]
   },
-  "invalid_or_blocked": [
-    {
-      "run": "rocmfpx-128k-mechanical",
-      "reason": "argparse error followed by manually stopped empty run; no metrics retained"
-    },
-    {
-      "run": "unsloth-128k-rsa",
-      "reason": "HTTP 400: request tokens exceeded 131072 context"
-    },
-    {
-      "run": "unsloth-128k-rsa-v2",
-      "reason": "incomplete generation with zero reported prompt/completion tokens"
-    },
-    {
-      "run": "unsloth-hip-128k-rsa",
-      "reason": "incomplete SSE stream without finish_reason or usage"
-    },
-    {
-      "run": "strix-smoke-retry",
-      "reason": "exactly-one tensor requirement is missing or ambiguous; zero tokens; no decode result"
-    }
-  ],
-  "comparison_warning": "Results use different backends, weight layouts, context settings, and generation budgets. They are not a normalized leaderboard.",
-  "strix_smoke": {
-    "engine": "Strix Halo Engine Lab",
-    "run": "strix-merged-smoke",
-    "backend": "HIP gfx1151",
-    "weights": "UD-Q4_K_XL, merged from two GGUF shards without tensor changes",
-    "context_positions": 139264,
-    "prompt_tokens": 32,
-    "generated_tokens": 4,
-    "generated_token_ids": [
-      321,
-      4581,
-      10966,
-      13
-    ],
-    "generation_request_elapsed_ms": 1077.58,
-    "generation_request_output_tokens_per_second": 3.71201,
-    "prefill": {
-      "available": true,
-      "duration_ms": 693.142,
-      "energy_j": 23.1172,
-      "avg_w": 33.3513,
-      "peak_w": 46.1425,
-      "tokens": 32,
-      "tok_per_j": 1.38425,
-      "gpu_clock_mhz_median": 1397,
-      "temp_c_max": 57,
-      "cpu_mhz_median": 2242.95,
-      "gpu_busy_pct_mean": 27.6667,
-      "samples": 6,
-      "energy_source": "power-integral",
-      "complete": true,
-      "covered_ms": 693.142,
-      "coverage": "package:power-integral"
-    },
-    "decode": {
-      "available": true,
-      "duration_ms": 384.441,
-      "energy_j": 18.3016,
-      "avg_w": 47.6057,
-      "peak_w": 49.9459,
-      "tokens": 3,
-      "tok_per_j": 0.16392,
-      "gpu_clock_mhz_median": 1988.5,
-      "temp_c_max": 55,
-      "cpu_mhz_median": 2242.95,
-      "gpu_busy_pct_mean": 54.75,
-      "samples": 4,
-      "energy_source": "power-integral",
-      "complete": true,
-      "covered_ms": 384.441,
-      "coverage": "package:power-integral"
-    },
-    "engine_exit_code": 0,
-    "full_128k_status": "pending"
+  "production_restore": {
+    "service": "loom-qwen4.service",
+    "active_after_verification": true,
+    "models_endpoint_http_status": 200,
+    "production_model_listed": true,
+    "completion_http_status": 200,
+    "completion_finish_reason": "stop",
+    "completion_expected_short_response": true
   },
-  "api_repaired_rust_cpu_tests": {
-    "loom": {
-      "exit_code": 0,
-      "api_repairs": "validate(None) -> validate()",
-      "test": "generated_key_uses_supported_rsa_api",
-      "complete_benchmark_executed": false
-    },
-    "unsloth-hip": {
-      "exit_code": 0,
-      "api_repairs": "test_private_components(64) -> validate()",
-      "test": "generated_key_uses_supported_rsa_api",
-      "complete_benchmark_executed": false
-    },
-    "ternary-vulkan": {
-      "exit_code": 0,
-      "api_repairs": "size_bits() -> n().bits()",
-      "test": "generated_key_uses_supported_rsa_api",
-      "complete_benchmark_executed": false
-    }
-  },
-  "full_128k_campaign_status": "in progress; no Strix 128k result yet"
+  "comparison_warning": "Results use different backends, weight layouts, interfaces, and settings unless explicitly paired. The derived ratios describe these runs only and are not a normalized leaderboard.",
+  "publication_policy": "Sanitized summaries and harness code only. No credentials, private model paths, API keys, prompt bodies, raw model responses, or local environment dumps are published."
 }

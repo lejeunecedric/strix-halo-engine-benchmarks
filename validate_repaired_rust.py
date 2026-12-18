@@ -20,7 +20,7 @@ def validate_output(output: str) -> dict:
     for line in output.splitlines():
         fields = line.split(",")
         if len(fields) >= 3 and fields[0] in {"1024", "2048", "4096"} and fields[1].isdigit():
-            rows.append(fields)
+            rows.append((int(fields[0]), fields[1]))
     expected = {(bits, str(number)) for bits in (1024, 2048, 4096) for number in range(1, 8)}
     actual = {(row[0], row[1]) for row in rows}
     return {

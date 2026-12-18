@@ -2,37 +2,59 @@
 
 Only measurements with raw output in `campaign/runs/` are current results. Archived values are references, not evidence for this rerun. Invalid attempts are excluded from the throughput table.
 
-## Context windows used in this campaign
+The common allocated context for the MTP A/B campaign is **139,264 positions**. The raw prompt contains 131,072 tokens before chat templates. The MTP A/B runs use 256 completion tokens and `medium` thinking. MTP and thinking are independent settings.
 
-Allocated test capacity is distinct from prompt size, generation budget, and native model capacity. Loom's native metadata declares 262,144 default and 1,048,576 native positions; its tested `vision-mtp-512k` preset configures `context_capacity: 524288`. The actual runtime allocation was not captured.
+## Verified MTP A/B measurements
 
-| Engine | Allocated context in the executed test | Actual prompt tokens | Generation budget / note |
-|---|---:|---:|---|
-| ROCmFPX | 131,072 requested; engine log reports ctx=131,392 | mechanical depth 131,072 | Mechanical prefill/decode benchmark; no RSA generation |
-| Loom | **524,288 configured** via `vision-mtp-512k` `context_capacity` | 131,094 | Preset `max_tokens: 65,536`; HTTP request used 2,048 |
-| Unsloth + direct HIP | 139,264 per slot | 131,095 | HTTP request used 4,096; uncapped systemd scope |
-| TernaryNet Vulkan | 139,264 per slot | 131,095 | HTTP request used 4,096; uncapped systemd scope |
-| Strix | 139,264 requested for smoke test | no valid decode | Failed before decode; no measurement |
+| Engine | Interface | MTP | Prompt tokens | Cached tokens | Prefill (tok/s) | Decode (tok/s) | Finish / evidence |
+|---|---|---|---:|---:|---:|---:|---|
+| Loom | HTTP | on | 131,093 | 0 | 4,058.03 | **105.15** | `length`; TTFT 32.305 s; wall 34.739 s |
+| Loom | HTTP | off | 131,093 | 0 | 3,940.80 | **58.12** | `length`; TTFT 33.266 s; wall 37.671 s |
+| ROCmFPX | HTTP | on | 131,094 | 0 | 185.23 | **23.50** | `length`; TTFT 707.755 s; wall 718.650 s |
+| ROCmFPX | HTTP | off | 131,094 | 0 | 185.35 | **29.16** | `length`; TTFT 707.279 s; wall 716.056 s |
+| Strix | CLI | off | 131,094 | n/a | 585.36 | **26.46** | exit 0; process wall 233.591 s |
+| Strix | CLI | on | 131,094 | n/a | 569.87 | **32.95** | exit 0; process wall 253.243 s; 164/270 candidates accepted |
 
-The 139,264 allocation leaves 8,192 positions above the raw 131,072-token prompt, allowing for chat-template overhead and generation. The earlier Unsloth attempt at 131,072 was rejected because template overhead made the request exceed that context.
+The Loom cold decode ratio is **1.81×** for MTP on versus off. The ROCmFPX ratio is **0.81×** in this run. The Strix CLI decode ratio is **1.25×**, with identical rendered input IDs and identical generated token IDs in both arms.
 
-## Verified measurements
+A Loom run with `cached_tokens=114,688` is excluded from the cold-cache comparison. The earlier Strix HTTP `off` long request did not produce a final result and is not a measurement.
 
-| Engine | 128k mechanical benchmark | RSA Rust quality task | Current status / evidence |
-|---|---|---|---|
-| ROCmFPX Engine | **180.30 prefill / 29.61 decode tok/s** at mechanical depth 131,072 | Pending valid rerun | `rocmfpx-128k-mechanical-v2`; exit 0, no surviving processes |
-| Loom 0.3.0 | **3,732.18 prefill / 105.71 decode tok/s**; TTFT 35.125 s; wall 46.165 s; 131,094 prompt tokens | **Compilation failed**: `validate(None)` has the wrong arity; not executed | `loom-128k-rsa.json` and `.txt`; `campaign/quality/results.json`; server exit 0 |
-| Unsloth + direct HIP | **567.14 prefill / 27.12 decode tok/s**; TTFT 231.149 s; wall 306.101 s; 131,095 prompt tokens | **Compilation failed**: nonexistent `test_private_components(64)`; not executed | `unsloth-hip-scoped-128k-rsa.json` and `.txt`; previous incomplete runs invalid |
-| Halogen | Not rerun; retired by user decision | Not rerun | Archived values are not current-campaign results |
-| TernaryNet Vulkan | **81.34 prefill / 13.99 decode tok/s**; TTFT 1,611.636 s; wall 1,759.502 s; 131,095 prompt tokens; 2,069 completion tokens | **Compilation failed**: nonexistent `size_bits()`; not executed | `ternary-vulkan-128k-rsa.json` and `.txt`; server stopped after measurement |
-| Strix Halo Engine Lab | Smoke test passed: 32 prompt tokens, 4 generated tokens, exit 0. Full 128k run is in progress; no 128k throughput claimed | Not tested; no Strix Rust response | `strix-merged-smoke`; two GGUF shards merged without tensor changes |
+## Historical measurements with different settings
+
+| Engine | Context | Prompt / completion tokens | Prefill / decode (tok/s) | Settings |
+|---|---:|---:|---:|---|
+| ROCmFPX mechanical | 131,392 logged | mechanical depth 131,072 / 256 | 180.30 / 29.61 | mechanical benchmark; engine exit 0 |
+| Loom | 524,288 configured | 131,094 / 1,167 | 3,732.18 / 105.71 | thinking off; `stop` |
+| Loom `medium` | 139,264 configured | 131,093 / 4,096 | 4,349.67 / 111.62 | `medium`; `length` |
+| Unsloth + direct HIP | 139,264 per slot | 131,095 / 2,033 | 567.14 / 27.12 | thinking off; `stop` |
+| TernaryNet Vulkan | 139,264 per slot | 131,095 / 2,069 | 81.34 / 13.99 | thinking off; `stop` |
+
+These rows are not mixed into the `medium` MTP A/B comparison.
+
+## RSA Rust quality
+
+The three original generated Rust programs fail `cargo check --release` with `rsa 0.9.10` and were not executed in their original form.
+
+| Engine | Original | API-repaired copy |
+|---|---|---|
+| Loom | compilation failed; execution skipped | compiled and ran; **21/21 rounds validated** |
+| Unsloth/HIP | compilation failed; execution skipped | compiled and ran; **21/21 rounds validated** |
+| TernaryNet Vulkan | compilation failed; execution skipped | compiled and ran; **21/21 rounds validated** |
+
+The repaired copies are CPU control tests after API corrections. They do not prove that the original generated responses were correct. The original sources remain unchanged.
 
 ## CPU control
 
-The release Rust RSA control ran successfully with 7 rounds per key size: RSA-1024 mean 12 ms / median 11 ms; RSA-2048 mean 113 ms / median 96 ms; RSA-4096 mean 1,275 ms / median 1,303 ms. Total wall time 9.82 s, CPU 99%, maximum RSS 2,844 KiB. This does not validate LLM-generated Rust. All three original generated programs failed `cargo check --release` with `rsa 0.9.10`. Separate API-repaired copies pass a 512-bit CPU generate/validate test; their full 21-round benchmarks have not been executed.
+The release Rust RSA control ran successfully with seven rounds per key size: RSA-1024 mean 12 ms / median 11 ms; RSA-2048 mean 113 ms / median 96 ms; RSA-4096 mean 1,275 ms / median 1,303 ms. Total wall time was 9.82 s, CPU utilization 99%, and maximum RSS 2,844 KiB. This does not measure an LLM engine.
 
 ## Invalid attempts
 
 The earlier Unsloth 131,072-context request was rejected with HTTP 400. Unsloth v2 and direct-HIP attempts produced incomplete SSE streams without `finish_reason` or usage. The first ROCmFPX harness invocation had an argparse error, and the second was manually stopped with an empty log. None of these attempts is a valid performance result.
+
+The Loom warm run with 114,688 cached tokens is excluded from the cold-cache A/B comparison. The Strix HTTP `off` v3 long request was stopped without a final JSON result and is excluded.
+
+## Production restore
+
+`loom-qwen4.service` was restored on `127.0.0.1:8732`. `/v1/models` returned the production model ID, and a real chat completion returned HTTP 200 with `finish_reason: stop` and the expected short response. The service remained active after the check.
 
 Raw prompts, raw responses, and detailed GPU/process dumps remain local and are not published to GitHub.

@@ -34,7 +34,8 @@ def summarize(response: dict, started: float, first_token: float | None, wall: f
     }
 
 
-def request(base: str, model: str, prompt: str, output: str, max_tokens: int, timeout: int, output_dir: Path) -> dict:
+def request(base: str, model: str, prompt: str, output: str, max_tokens: int, timeout: int, output_dir: Path,
+            reasoning_effort: str = 'none', drafter: str | None = None) -> dict:
     body = {
         'model': model,
         'messages': [{'role': 'user', 'content': prompt}],
@@ -42,9 +43,11 @@ def request(base: str, model: str, prompt: str, output: str, max_tokens: int, ti
         'max_tokens': max_tokens,
         'stream': True,
         'stream_options': {'include_usage': True},
-        'chat_template_kwargs': {'enable_thinking': False},
-        'reasoning_effort': 'none',
+        'chat_template_kwargs': {'enable_thinking': reasoning_effort not in ('none', 'off', 'false')},
+        'reasoning_effort': reasoning_effort,
     }
+    if drafter is not None:
+        body['drafter'] = drafter
     req = urllib.request.Request(
         base.rstrip('/') + '/v1/chat/completions',
         data=json.dumps(body).encode(),
@@ -52,12 +55,16 @@ def request(base: str, model: str, prompt: str, output: str, max_tokens: int, ti
     started = time.time()
     first_token = None
     text = ''
+    reasoning = ''
     usage = {}
     finish_reason = None
     raw_events = []
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
+            deadline = started + timeout
             for raw in response:
+                if time.time() >= deadline:
+                    raise TimeoutError(f'Overall request deadline exceeded: {timeout} seconds')
                 line = raw.decode('utf-8', 'replace').strip()
                 if not line.startswith('data:'):
                     continue
@@ -73,6 +80,11 @@ def request(base: str, model: str, prompt: str, output: str, max_tokens: int, ti
                 if choices:
                     delta = choices[0].get('delta') or {}
                     content = delta.get('content') or ''
+                    reasoning_delta = delta.get('reasoning_content') or ''
+                    if reasoning_delta:
+                        if first_token is None:
+                            first_token = time.time()
+                        reasoning += reasoning_delta
                     if content and first_token is None:
                         first_token = time.time()
                     text += content
@@ -83,11 +95,18 @@ def request(base: str, model: str, prompt: str, output: str, max_tokens: int, ti
         completed_events = [event for event in raw_events if event.get('choices') and event['choices'][0].get('finish_reason')]
         response_data = {
             'text': text,
+            'reasoning': reasoning,
             'usage': usage,
             'choices': [{'finish_reason': finish_reason}],
             'events': raw_events,
         }
         result = summarize(response_data, started, first_token, wall)
+        result['requested_reasoning_effort'] = reasoning_effort
+        result['requested_drafter'] = drafter
+        result['reasoning_sha256'] = hashlib.sha256(reasoning.encode()).hexdigest()
+        result['reasoning_head'] = reasoning[:300]
+        result['reasoning_tail'] = reasoning[-500:]
+        result['reasoning_characters'] = len(reasoning)
         result['http_error'] = None
         # A clean HTTP 200 does not imply a complete generation. llama-server can
         # close the stream during a backend failure; require explicit finish/usage.
@@ -129,12 +148,16 @@ def main() -> int:
     parser.add_argument('--out', required=True)
     parser.add_argument('--max-tokens', type=int, default=2048)
     parser.add_argument('--timeout', type=int, default=1800)
+    parser.add_argument('--reasoning-effort', default='none', help='Chat-template reasoning effort; use medium for this campaign')
+    parser.add_argument('--drafter', choices=['auto', 'mtp', 'dflash2', 'off'], default=None,
+                        help='Loom speculative decoder; request-level override')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'campaign' / 'runs')
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     prompt = Path(args.prompt).read_text()
-    result = request(args.base, args.model, prompt, args.out, args.max_tokens, args.timeout, output_dir)
+    result = request(args.base, args.model, prompt, args.out, args.max_tokens, args.timeout, output_dir,
+                     reasoning_effort=args.reasoning_effort, drafter=args.drafter)
     expected = 131072
     # Chat templates add control tokens; report the exact server count.
     if result.get('prompt_tokens') is not None and not 131000 <= result['prompt_tokens'] <= 133000:
