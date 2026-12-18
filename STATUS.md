@@ -21,15 +21,15 @@ The 139,264 allocation leaves 8,192 positions above the raw 131,072-token prompt
 | Engine | 128k mechanical benchmark | RSA Rust quality task | Current status / evidence |
 |---|---|---|---|
 | ROCmFPX Engine | **180.30 prefill / 29.61 decode tok/s** at mechanical depth 131,072 | Pending valid rerun | `rocmfpx-128k-mechanical-v2`; exit 0, no surviving processes |
-| Loom 0.3.0 | **3,732.18 prefill / 105.71 decode tok/s**; TTFT 35.125 s; wall 46.165 s; 131,094 prompt tokens | Complete-looking response; structural checks passed; `finish_reason=stop`; not compiled/executed | `loom-128k-rsa.json` and `.txt`; server exit 0 |
-| Unsloth + direct HIP | **567.14 prefill / 27.12 decode tok/s**; TTFT 231.149 s; wall 306.101 s; 131,095 prompt tokens | Complete-looking response; structural checks passed; `finish_reason=stop`; not compiled/executed | `unsloth-hip-scoped-128k-rsa.json` and `.txt`; previous incomplete runs invalid |
+| Loom 0.3.0 | **3,732.18 prefill / 105.71 decode tok/s**; TTFT 35.125 s; wall 46.165 s; 131,094 prompt tokens | **Compilation failed**: `validate(None)` has the wrong arity; not executed | `loom-128k-rsa.json` and `.txt`; `campaign/quality/results.json`; server exit 0 |
+| Unsloth + direct HIP | **567.14 prefill / 27.12 decode tok/s**; TTFT 231.149 s; wall 306.101 s; 131,095 prompt tokens | **Compilation failed**: nonexistent `test_private_components(64)`; not executed | `unsloth-hip-scoped-128k-rsa.json` and `.txt`; previous incomplete runs invalid |
 | Halogen | Not rerun; retired by user decision | Not rerun | Archived values are not current-campaign results |
-| TernaryNet Vulkan | **81.34 prefill / 13.99 decode tok/s**; TTFT 1,611.636 s; wall 1,759.502 s; 131,095 prompt tokens; 2,069 completion tokens | Complete-looking response; structural checks passed; `finish_reason=stop`; not compiled/executed | `ternary-vulkan-128k-rsa.json` and `.txt`; server stopped after measurement |
+| TernaryNet Vulkan | **81.34 prefill / 13.99 decode tok/s**; TTFT 1,611.636 s; wall 1,759.502 s; 131,095 prompt tokens; 2,069 completion tokens | **Compilation failed**: nonexistent `size_bits()`; not executed | `ternary-vulkan-128k-rsa.json` and `.txt`; server stopped after measurement |
 | Strix Halo Engine Lab | Blocked: `exactly-one tensor requirement is missing or ambiguous`; zero tokens in receipt | Not tested | Built locally; diagnosis in progress |
 
 ## CPU control
 
-The release Rust RSA control ran successfully with 7 rounds per key size: RSA-1024 mean 12 ms / median 11 ms; RSA-2048 mean 113 ms / median 96 ms; RSA-4096 mean 1,275 ms / median 1,303 ms. Total wall time 9.82 s, CPU 99%, maximum RSS 2,844 KiB. This does not validate LLM-generated Rust.
+The release Rust RSA control ran successfully with 7 rounds per key size: RSA-1024 mean 12 ms / median 11 ms; RSA-2048 mean 113 ms / median 96 ms; RSA-4096 mean 1,275 ms / median 1,303 ms. Total wall time 9.82 s, CPU 99%, maximum RSS 2,844 KiB. This does not validate LLM-generated Rust. All three generated programs failed `cargo check --release` with `rsa 0.9.10`; see `campaign/quality/results.json` locally.
 
 ## Invalid attempts
 

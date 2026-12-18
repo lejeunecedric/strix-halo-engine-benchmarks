@@ -76,14 +76,14 @@ The task asks for a complete Rust RSA key-generation program using the `rsa` cra
 
 | Engine | Current assessment |
 |---|---|
-| Loom | Complete-looking Cargo project and explanation; structural checks passed; `finish_reason=stop`. Generated Rust has **not** been compiled or executed. |
-| Unsloth/HIP | Complete-looking Cargo project and explanation; structural checks passed; `finish_reason=stop`. Generated Rust has **not** been compiled or executed. |
-| TernaryNet Vulkan | Complete-looking Cargo project and explanation; structural checks passed; `finish_reason=stop`. Generated Rust has **not** been compiled or executed. |
+| Loom | **Compilation failed**: `RsaPrivateKey::validate(None)` takes no argument in `rsa 0.9.10`; execution skipped. |
+| Unsloth/HIP | **Compilation failed**: `test_private_components(64)` does not exist on `RsaPrivateKey`; execution skipped. |
+| TernaryNet Vulkan | **Compilation failed**: `RsaPublicKey::size_bits()` does not exist; execution skipped. |
 | ROCmFPX | No valid 128k RSA generation; the mechanical run did not produce an RSA response. |
 | Strix | Smoke test failed before decode; no quality result. |
 | Halogen | Not rerun. |
 
-**Do not call LLM-generated Rust correct or compilable based on structural checks alone.** Extract, compile, and execute each generated program before making a functional quality claim.
+**Structural checks are not sufficient.** All three generated programs failed `cargo check --release` with `rsa 0.9.10`; none was executed. The failures are API mismatches, not evidence of correct RSA behavior. Re-run the quality task after correcting the generation prompt or engine output validation.
 
 ## CPU control test
 

@@ -37,7 +37,12 @@
       "decode_tok_s": 105.71,
       "finish_reason": "stop",
       "response_sha256": "80eedff9396136d69588eaa407eb97c6a061c39b723c38dd9074f009512b3bd0",
-      "generated_rust_compiled_and_executed": false
+      "generated_rust_compiled_and_executed": false,
+      "generated_rust_check": {
+        "exit_code": 101,
+        "resolved_rsa_crate": "0.9.10",
+        "error": "RsaPrivateKey::validate(None) takes no arguments"
+      }
     },
     {
       "engine": "Unsloth + direct HIP llama-server",
@@ -53,7 +58,12 @@
       "decode_tok_s": 27.12,
       "finish_reason": "stop",
       "response_sha256": "4f9abcaf74648a9d5bde5aaa43eedf377be26ab360839d6c75febaca79c85306",
-      "generated_rust_compiled_and_executed": false
+      "generated_rust_compiled_and_executed": false,
+      "generated_rust_check": {
+        "exit_code": 101,
+        "resolved_rsa_crate": "0.9.10",
+        "error": "RsaPrivateKey::test_private_components(64) does not exist"
+      }
     },
     {
       "engine": "TernaryNet Vulkan",
@@ -69,7 +79,12 @@
       "decode_tok_s": 13.99,
       "finish_reason": "stop",
       "response_sha256": "54c85f869f76c74552f9e605fb1ec717639142f8e490dd75d13825d5c5627da9",
-      "generated_rust_compiled_and_executed": false
+      "generated_rust_compiled_and_executed": false,
+      "generated_rust_check": {
+        "exit_code": 101,
+        "resolved_rsa_crate": "0.9.10",
+        "error": "RsaPublicKey::size_bits() does not exist; use PublicKeyParts::n().bits()"
+      }
     }
   ],
   "rust_cpu_control": {
