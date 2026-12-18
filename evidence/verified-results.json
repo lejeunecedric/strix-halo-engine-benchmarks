@@ -18,7 +18,7 @@
       "backend": "HIP",
       "weights": "UD-Q4_K_XL",
       "mechanical_prompt_depth": 131072,
-      "prefill_tok_s": 180.30,
+      "prefill_tok_s": 180.3,
       "decode_tok_s": 29.61,
       "engine_exit_code": 0,
       "rsa_quality_result": "not measured"
@@ -94,17 +94,126 @@
     "cpu_percent": 99,
     "max_rss_kib": 2844,
     "key_sizes": [
-      {"bits": 1024, "mean_ms": 12, "median_ms": 11, "min_ms": 5, "max_ms": 21},
-      {"bits": 2048, "mean_ms": 113, "median_ms": 96, "min_ms": 28, "max_ms": 210},
-      {"bits": 4096, "mean_ms": 1275, "median_ms": 1303, "min_ms": 563, "max_ms": 2087}
+      {
+        "bits": 1024,
+        "mean_ms": 12,
+        "median_ms": 11,
+        "min_ms": 5,
+        "max_ms": 21
+      },
+      {
+        "bits": 2048,
+        "mean_ms": 113,
+        "median_ms": 96,
+        "min_ms": 28,
+        "max_ms": 210
+      },
+      {
+        "bits": 4096,
+        "mean_ms": 1275,
+        "median_ms": 1303,
+        "min_ms": 563,
+        "max_ms": 2087
+      }
     ]
   },
   "invalid_or_blocked": [
-    {"run": "rocmfpx-128k-mechanical", "reason": "argparse error followed by manually stopped empty run; no metrics retained"},
-    {"run": "unsloth-128k-rsa", "reason": "HTTP 400: request tokens exceeded 131072 context"},
-    {"run": "unsloth-128k-rsa-v2", "reason": "incomplete generation with zero reported prompt/completion tokens"},
-    {"run": "unsloth-hip-128k-rsa", "reason": "incomplete SSE stream without finish_reason or usage"},
-    {"run": "strix-smoke-retry", "reason": "exactly-one tensor requirement is missing or ambiguous; zero tokens; no decode result"}
+    {
+      "run": "rocmfpx-128k-mechanical",
+      "reason": "argparse error followed by manually stopped empty run; no metrics retained"
+    },
+    {
+      "run": "unsloth-128k-rsa",
+      "reason": "HTTP 400: request tokens exceeded 131072 context"
+    },
+    {
+      "run": "unsloth-128k-rsa-v2",
+      "reason": "incomplete generation with zero reported prompt/completion tokens"
+    },
+    {
+      "run": "unsloth-hip-128k-rsa",
+      "reason": "incomplete SSE stream without finish_reason or usage"
+    },
+    {
+      "run": "strix-smoke-retry",
+      "reason": "exactly-one tensor requirement is missing or ambiguous; zero tokens; no decode result"
+    }
   ],
-  "comparison_warning": "Results use different backends, weight layouts, context settings, and generation budgets. They are not a normalized leaderboard."
+  "comparison_warning": "Results use different backends, weight layouts, context settings, and generation budgets. They are not a normalized leaderboard.",
+  "strix_smoke": {
+    "engine": "Strix Halo Engine Lab",
+    "run": "strix-merged-smoke",
+    "backend": "HIP gfx1151",
+    "weights": "UD-Q4_K_XL, merged from two GGUF shards without tensor changes",
+    "context_positions": 139264,
+    "prompt_tokens": 32,
+    "generated_tokens": 4,
+    "generated_token_ids": [
+      321,
+      4581,
+      10966,
+      13
+    ],
+    "generation_request_elapsed_ms": 1077.58,
+    "generation_request_output_tokens_per_second": 3.71201,
+    "prefill": {
+      "available": true,
+      "duration_ms": 693.142,
+      "energy_j": 23.1172,
+      "avg_w": 33.3513,
+      "peak_w": 46.1425,
+      "tokens": 32,
+      "tok_per_j": 1.38425,
+      "gpu_clock_mhz_median": 1397,
+      "temp_c_max": 57,
+      "cpu_mhz_median": 2242.95,
+      "gpu_busy_pct_mean": 27.6667,
+      "samples": 6,
+      "energy_source": "power-integral",
+      "complete": true,
+      "covered_ms": 693.142,
+      "coverage": "package:power-integral"
+    },
+    "decode": {
+      "available": true,
+      "duration_ms": 384.441,
+      "energy_j": 18.3016,
+      "avg_w": 47.6057,
+      "peak_w": 49.9459,
+      "tokens": 3,
+      "tok_per_j": 0.16392,
+      "gpu_clock_mhz_median": 1988.5,
+      "temp_c_max": 55,
+      "cpu_mhz_median": 2242.95,
+      "gpu_busy_pct_mean": 54.75,
+      "samples": 4,
+      "energy_source": "power-integral",
+      "complete": true,
+      "covered_ms": 384.441,
+      "coverage": "package:power-integral"
+    },
+    "engine_exit_code": 0,
+    "full_128k_status": "pending"
+  },
+  "api_repaired_rust_cpu_tests": {
+    "loom": {
+      "exit_code": 0,
+      "api_repairs": "validate(None) -> validate()",
+      "test": "generated_key_uses_supported_rsa_api",
+      "complete_benchmark_executed": false
+    },
+    "unsloth-hip": {
+      "exit_code": 0,
+      "api_repairs": "test_private_components(64) -> validate()",
+      "test": "generated_key_uses_supported_rsa_api",
+      "complete_benchmark_executed": false
+    },
+    "ternary-vulkan": {
+      "exit_code": 0,
+      "api_repairs": "size_bits() -> n().bits()",
+      "test": "generated_key_uses_supported_rsa_api",
+      "complete_benchmark_executed": false
+    }
+  },
+  "full_128k_campaign_status": "in progress; no Strix 128k result yet"
 }

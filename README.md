@@ -52,7 +52,8 @@ Allocated test capacity is distinct from prompt size, generation budget, and nat
 | Loom | preset `vision-mtp-512k`, `execution.context_capacity=524288` | Model metadata declares `context_length=262144` and `native_context_length=1048576`; runtime allocation was not captured | 131,094 prompt tokens; HTTP `max_tokens=2048` |
 | Unsloth + direct HIP | `--ctx-size 139264`, `--parallel 1` | Server context is 139,264 positions per slot | 131,095 prompt tokens; HTTP `max_tokens=4096` |
 | TernaryNet Vulkan | `--ctx-size 139264`, `--parallel 1` | Server log reports `n_ctx_slot=139264` | 131,095 prompt tokens; HTTP `max_tokens=4096` |
-| Strix smoke test | `--context 139264` | Model contract declares `max_context=1048576` | Failed before decode; no valid measurement |
+| Strix smoke test | `--context 139264` | Model contract declares `max_context=1048576` | 32-token smoke prompt; 4 tokens generated; full 128k run pending |
+| Strix 128k | `--context 139264` | Model contract declares `max_context=1048576` | Raw-ID prompt of 131,072 tokens; 256-token generation budget; run in progress |
 | Halogen | Not rerun | Archived values only | Not rerun; retired by user decision |
 
 The 139,264 allocation leaves 8,192 positions above the raw 131,072-token prompt for chat-template overhead and generation. The earlier Unsloth attempt at 131,072 was rejected because template overhead made the request exceed that context.
@@ -80,10 +81,10 @@ The task asks for a complete Rust RSA key-generation program using the `rsa` cra
 | Unsloth/HIP | **Compilation failed**: `test_private_components(64)` does not exist on `RsaPrivateKey`; execution skipped. |
 | TernaryNet Vulkan | **Compilation failed**: `RsaPublicKey::size_bits()` does not exist; execution skipped. |
 | ROCmFPX | No valid 128k RSA generation; the mechanical run did not produce an RSA response. |
-| Strix | Smoke test failed before decode; no quality result. |
+| Strix | No generated Rust response; full 128k run in progress; not tested |
 | Halogen | Not rerun. |
 
-**Structural checks are not sufficient.** All three generated programs failed `cargo check --release` with `rsa 0.9.10`; none was executed. The failures are API mismatches, not evidence of correct RSA behavior. Re-run the quality task after correcting the generation prompt or engine output validation.
+Structural checks are not sufficient. All three original generated programs failed `cargo check --release` with `rsa 0.9.10`; none of those originals was executed. Separate API-repaired copies now pass a 512-bit CPU generate/validate test for Loom, Unsloth/HIP and Ternary Vulkan. These tests verify the corrected API calls only: the full 21-round benchmarks have not been executed and are not presented as LLM quality results.
 
 ## CPU control test
 
@@ -105,7 +106,10 @@ Total wall time was **9.82 s**, CPU utilization **99%**, and maximum RSS **2,844
 | Second ROCmFPX attempt | SIGTERM, empty log, GPU idle | Invalid; no metrics retained |
 | Unsloth at 131,072 context | HTTP 400: 131,095 request tokens exceed 131,072 context | Invalid; context increased to 139,264 |
 | Unsloth v2 / direct HIP | Incomplete SSE after prefill, missing finish reason and usage | Invalid; no throughput claimed |
-| Strix smoke test | `strix-hip-decode-token: exactly-one tensor requirement is missing or ambiguous`; receipt reports zero tokens | Blocked before decode; diagnosis in progress |
+| Strix smoke test, initial single-shard invocation | `exactly-one tensor requirement is missing or ambiguous`; zero tokens | Invalid invocation: first shard omitted PLE; superseded by merged-file smoke test |
+| Strix merged-file smoke test | Passed: 32 prompt tokens, 4 generated tokens, exit 0 | Valid smoke test only; not a 128k performance result |
+| Strix 128k merged-file test | Running with 131,072 prompt IDs and 256-token budget | No result until exit and receipt validation |
+| Repaired Rust CPU API tests | One 512-bit generate/validate test passed for each repaired variant | Compilation and API smoke tests only; full 21-round benchmarks not executed |
 | Halogen | Not rerun | Retired by user decision; archived values excluded |
 
 ## Strix Halo Engine Lab build
@@ -133,7 +137,7 @@ cmake -S . -B build -G Ninja \
 ninja -C build strix-tokenize strix-hip-decode-token strix strix-serve
 ```
 
-The build completed successfully. Strix model admission and decoding are not yet benchmarked. Before HTTP serving, prepare the model files required by the [Qwen4 Strix guide](https://github.com/hyukudan/strix-halo-engine-lab/blob/main/docs/models/qwen4-35b-a3b.md), including the documented MTP sidecar and startup calibration IDs.
+The build completed successfully. A smoke test using a GGUF file merged from both original shards completed successfully: 32 prompt tokens, 4 generated tokens, exit 0, with prefill and decode power receipts. This verifies model admission and basic decoding; it is not a 128k performance measurement. The 131,072-token Strix run is still in progress. Before HTTP serving, prepare the model files required by the [Qwen4 Strix guide](https://github.com/hyukudan/strix-halo-engine-lab/blob/main/docs/models/qwen4-35b-a3b.md), including the documented MTP sidecar and startup calibration IDs.
 
 ## Evidence and reporting
 

@@ -25,11 +25,11 @@ The 139,264 allocation leaves 8,192 positions above the raw 131,072-token prompt
 | Unsloth + direct HIP | **567.14 prefill / 27.12 decode tok/s**; TTFT 231.149 s; wall 306.101 s; 131,095 prompt tokens | **Compilation failed**: nonexistent `test_private_components(64)`; not executed | `unsloth-hip-scoped-128k-rsa.json` and `.txt`; previous incomplete runs invalid |
 | Halogen | Not rerun; retired by user decision | Not rerun | Archived values are not current-campaign results |
 | TernaryNet Vulkan | **81.34 prefill / 13.99 decode tok/s**; TTFT 1,611.636 s; wall 1,759.502 s; 131,095 prompt tokens; 2,069 completion tokens | **Compilation failed**: nonexistent `size_bits()`; not executed | `ternary-vulkan-128k-rsa.json` and `.txt`; server stopped after measurement |
-| Strix Halo Engine Lab | Blocked: `exactly-one tensor requirement is missing or ambiguous`; zero tokens in receipt | Not tested | Built locally; diagnosis in progress |
+| Strix Halo Engine Lab | Smoke test passed: 32 prompt tokens, 4 generated tokens, exit 0. Full 128k run is in progress; no 128k throughput claimed | Not tested; no Strix Rust response | `strix-merged-smoke`; two GGUF shards merged without tensor changes |
 
 ## CPU control
 
-The release Rust RSA control ran successfully with 7 rounds per key size: RSA-1024 mean 12 ms / median 11 ms; RSA-2048 mean 113 ms / median 96 ms; RSA-4096 mean 1,275 ms / median 1,303 ms. Total wall time 9.82 s, CPU 99%, maximum RSS 2,844 KiB. This does not validate LLM-generated Rust. All three generated programs failed `cargo check --release` with `rsa 0.9.10`; see `campaign/quality/results.json` locally.
+The release Rust RSA control ran successfully with 7 rounds per key size: RSA-1024 mean 12 ms / median 11 ms; RSA-2048 mean 113 ms / median 96 ms; RSA-4096 mean 1,275 ms / median 1,303 ms. Total wall time 9.82 s, CPU 99%, maximum RSS 2,844 KiB. This does not validate LLM-generated Rust. All three original generated programs failed `cargo check --release` with `rsa 0.9.10`. Separate API-repaired copies pass a 512-bit CPU generate/validate test; their full 21-round benchmarks have not been executed.
 
 ## Invalid attempts
 
