@@ -8,7 +8,6 @@ Reproducible, serial inference benchmarks for Qwen4-35B-A3B on an AMD Ryzen AI M
 
 Reference engine source: [strix-halo-engine-lab](https://github.com/hyukudan/strix-halo-engine-lab), local revision `aeed68ca18aa906cbaa38cdaaacd51b7ad4a4d90`.
 
-> **Status:** the 2026-12-18 MTP A/B campaign has verified results for Loom, ROCmFPX, Strix, and the Halogen MTP-on arm. The Halogen MTP-off attempt failed before the HTTP request and has no performance measurement. Invalid cached runs and incomplete attempts are excluded. Historical non-`medium` measurements are kept separately and are not presented as `medium` results.
 
 ## Hardware and test conditions
 
